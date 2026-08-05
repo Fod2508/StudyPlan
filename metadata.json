@@ -1,0 +1,6 @@
+{
+  "name": "StudyPulse Pro",
+  "description": "Ứng dụng quản lý việc học tập chuyên sâu, theo dõi tiến độ, phân tích biểu đồ hàng tuần, tích hợp Google Ecosystem, nhắc nhở thông minh và chuỗi GitHub Streak.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
