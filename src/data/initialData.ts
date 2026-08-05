@@ -8,7 +8,11 @@ export const DEFAULT_SUBJECTS: Subject[] = [
   { id: 'sub-5', name: 'Kỹ Năng Mềm & Quản Lý', color: '#EC4899', icon: 'Brain', targetWeeklyHours: 4 },
 ];
 
-export const TODAY_STR = '2026-08-04';
+const d = new Date();
+const year = d.getFullYear();
+const month = String(d.getMonth() + 1).padStart(2, '0');
+const day = String(d.getDate()).padStart(2, '0');
+export const TODAY_STR = `${year}-${month}-${day}`;
 
 export const INITIAL_GOALS: StudyGoal[] = [
   {
