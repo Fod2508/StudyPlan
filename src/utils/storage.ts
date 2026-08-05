@@ -36,7 +36,37 @@ const KEYS = {
   PROFILE: 'studypulse_profile',
 };
 
+export function generateEmptyStreakData(endDateStr: string = TODAY_STR): StreakDay[] {
+  const days: StreakDay[] = [];
+  const endDate = new Date(endDateStr);
+  for (let i = 364; i >= 0; i--) {
+    const d = new Date(endDate);
+    d.setDate(d.getDate() - i);
+    const dateStr = d.toISOString().split('T')[0];
+    days.push({
+      date: dateStr,
+      studyMinutes: 0,
+      goalsCompleted: 0,
+      focusScore: 0,
+      intensity: 0,
+    });
+  }
+  return days;
+}
+
 export function loadStoredData() {
+  const isInitialized = localStorage.getItem('studypulse_initialized');
+  if (!isInitialized) {
+    localStorage.setItem('studypulse_initialized', 'true');
+    localStorage.setItem(KEYS.GOALS, JSON.stringify(INITIAL_GOALS));
+    localStorage.setItem(KEYS.STREAK, JSON.stringify(generateStreakData(TODAY_STR)));
+    localStorage.setItem(KEYS.SUBJECTS, JSON.stringify(DEFAULT_SUBJECTS));
+    localStorage.setItem(KEYS.REMINDERS, JSON.stringify(INITIAL_REMINDERS));
+    localStorage.setItem(KEYS.DOCS, JSON.stringify(INITIAL_GOOGLE_DOCS));
+    localStorage.setItem(KEYS.CALENDAR, JSON.stringify(INITIAL_CALENDAR_EVENTS));
+    localStorage.setItem(KEYS.BADGES, JSON.stringify(INITIAL_BADGES));
+  }
+
   const storedGoals = localStorage.getItem(KEYS.GOALS);
   const storedStreak = localStorage.getItem(KEYS.STREAK);
   const storedSubjects = localStorage.getItem(KEYS.SUBJECTS);
@@ -47,13 +77,13 @@ export function loadStoredData() {
   const storedSessions = localStorage.getItem(KEYS.SESSIONS);
   const storedAnalysis = localStorage.getItem(KEYS.ANALYSIS);
 
-  const goals: StudyGoal[] = storedGoals ? JSON.parse(storedGoals) : INITIAL_GOALS;
-  const streak: StreakDay[] = storedStreak ? JSON.parse(storedStreak) : generateStreakData(TODAY_STR);
+  const goals: StudyGoal[] = storedGoals ? JSON.parse(storedGoals) : [];
+  const streak: StreakDay[] = storedStreak ? JSON.parse(storedStreak) : generateEmptyStreakData(TODAY_STR);
   const subjects: Subject[] = storedSubjects ? JSON.parse(storedSubjects) : DEFAULT_SUBJECTS;
-  const reminders: ReminderSetting[] = storedReminders ? JSON.parse(storedReminders) : INITIAL_REMINDERS;
-  const docs: GoogleDriveDoc[] = storedDocs ? JSON.parse(storedDocs) : INITIAL_GOOGLE_DOCS;
-  const calendar: GoogleCalendarEvent[] = storedCalendar ? JSON.parse(storedCalendar) : INITIAL_CALENDAR_EVENTS;
-  const badges: Badge[] = storedBadges ? JSON.parse(storedBadges) : INITIAL_BADGES;
+  const reminders: ReminderSetting[] = storedReminders ? JSON.parse(storedReminders) : [];
+  const docs: GoogleDriveDoc[] = storedDocs ? JSON.parse(storedDocs) : [];
+  const calendar: GoogleCalendarEvent[] = storedCalendar ? JSON.parse(storedCalendar) : [];
+  const badges: Badge[] = storedBadges ? JSON.parse(storedBadges) : INITIAL_BADGES.map(b => ({ ...b, isUnlocked: false, unlockedAt: undefined, progress: 0 }));
   const sessions: FocusSession[] = storedSessions ? JSON.parse(storedSessions) : [];
   const analysis: WeeklyAnalysis | null = storedAnalysis ? JSON.parse(storedAnalysis) : null;
 
@@ -87,8 +117,8 @@ export function loadStoredData() {
   }
 
   const userStats: UserStats = {
-    currentStreak: Math.max(currentStreak, 32), // Ensure pre-seeded achievement
-    longestStreak: Math.max(longestStreak, 45),
+    currentStreak,
+    longestStreak,
     totalHoursStudied: Math.round((totalMinutes / 60) * 10) / 10,
     totalGoalsCompleted: totalGoals,
     level: Math.floor(totalMinutes / 600) + 1,
@@ -165,6 +195,7 @@ export function saveUserProfile(profile: UserProfile) {
 }
 
 export function clearAllSampleData() {
+  localStorage.setItem('studypulse_initialized', 'true');
   Object.values(KEYS).forEach((key) => {
     localStorage.removeItem(key);
   });
@@ -172,4 +203,6 @@ export function clearAllSampleData() {
   localStorage.setItem(KEYS.GOALS, JSON.stringify([]));
   localStorage.setItem(KEYS.DOCS, JSON.stringify([]));
   localStorage.setItem(KEYS.CALENDAR, JSON.stringify([]));
+  localStorage.setItem(KEYS.STREAK, JSON.stringify(generateEmptyStreakData(TODAY_STR)));
+  localStorage.setItem(KEYS.BADGES, JSON.stringify(INITIAL_BADGES.map(b => ({ ...b, isUnlocked: false, unlockedAt: undefined, progress: 0 }))));
 }
