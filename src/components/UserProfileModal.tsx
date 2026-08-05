@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { UserProfile } from '../types';
 import { auth, updateProfile, type User } from '../firebase';
+import { clearAllSampleData } from '../utils/storage';
 
 interface UserProfileModalProps {
   isOpen: boolean;
@@ -365,7 +366,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
               type="button"
               onClick={() => {
                 if (window.confirm('Bạn có chắc chắn muốn xóa tất cả dữ liệu mẫu và đặt lại ứng dụng về trạng thái sạch?')) {
-                  localStorage.clear();
+                  clearAllSampleData();
                   window.location.reload();
                 }
               }}
